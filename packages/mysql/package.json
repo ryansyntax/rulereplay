@@ -1,0 +1,29 @@
+{
+  "name": "@rulereplay/mysql",
+  "version": "0.2.0",
+  "description": "Disposable MySQL tiers, migration proof, InnoDB validation, transaction probes, and concurrency helpers for RuleReplay",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@rulereplay/core": "0.2.0",
+    "mysql2": "^3.23.2"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

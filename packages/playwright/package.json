@@ -1,0 +1,32 @@
+{
+  "name": "@rulereplay/playwright",
+  "version": "0.2.0",
+  "description": "Playwright browser authorities, visible-state observations, artifacts, replay, and generated-world fixtures for RuleReplay",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@rulereplay/core": "0.2.0",
+    "fast-check": "^4.9.0"
+  },
+  "peerDependencies": {
+    "playwright": ">=1.45 <2"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

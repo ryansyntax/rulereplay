@@ -1,0 +1,56 @@
+{
+  "protocol": "rulereplay-worker",
+  "version": 1,
+  "valid": [
+    {
+      "name": "handshake request",
+      "line": "{\"protocol\":\"rulereplay-worker\",\"version\":1,\"type\":\"request\",\"id\":\"conformance:handshake\",\"method\":\"handshake\",\"params\":{}}"
+    },
+    {
+      "name": "ping request",
+      "line": "{\"protocol\":\"rulereplay-worker\",\"version\":1,\"type\":\"request\",\"id\":\"conformance:ping\",\"method\":\"ping\",\"params\":{}}"
+    },
+    {
+      "name": "shutdown request",
+      "line": "{\"protocol\":\"rulereplay-worker\",\"version\":1,\"type\":\"request\",\"id\":\"conformance:shutdown\",\"method\":\"shutdown\",\"params\":{}}"
+    }
+  ],
+  "invalid": [
+    {
+      "name": "malformed JSON",
+      "line": "{"
+    },
+    {
+      "name": "non-object message",
+      "line": "[]"
+    },
+    {
+      "name": "wrong protocol",
+      "line": "{\"protocol\":\"other\",\"version\":1,\"type\":\"request\",\"id\":\"request:1\",\"method\":\"ping\",\"params\":{}}"
+    },
+    {
+      "name": "wrong version",
+      "line": "{\"protocol\":\"rulereplay-worker\",\"version\":2,\"type\":\"request\",\"id\":\"request:1\",\"method\":\"ping\",\"params\":{}}"
+    },
+    {
+      "name": "empty identifier",
+      "line": "{\"protocol\":\"rulereplay-worker\",\"version\":1,\"type\":\"request\",\"id\":\"\",\"method\":\"ping\",\"params\":{}}"
+    },
+    {
+      "name": "whitespace method",
+      "line": "{\"protocol\":\"rulereplay-worker\",\"version\":1,\"type\":\"request\",\"id\":\"request:1\",\"method\":\"   \",\"params\":{}}"
+    },
+    {
+      "name": "missing params",
+      "line": "{\"protocol\":\"rulereplay-worker\",\"version\":1,\"type\":\"request\",\"id\":\"request:1\",\"method\":\"ping\"}"
+    },
+    {
+      "name": "unexpected field",
+      "line": "{\"protocol\":\"rulereplay-worker\",\"version\":1,\"type\":\"request\",\"id\":\"request:1\",\"method\":\"ping\",\"params\":{},\"extra\":true}"
+    },
+    {
+      "name": "oversized identifier",
+      "line": "{\"protocol\":\"rulereplay-worker\",\"version\":1,\"type\":\"request\",\"id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"method\":\"ping\",\"params\":{}}"
+    }
+  ]
+}

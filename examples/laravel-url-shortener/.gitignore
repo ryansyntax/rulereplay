@@ -1,0 +1,6 @@
+/.env
+/.phpunit.cache
+/storage/*.key
+/storage/framework/
+/storage/logs/
+/vendor/

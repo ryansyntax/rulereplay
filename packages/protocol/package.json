@@ -1,0 +1,27 @@
+{
+  "name": "@rulereplay/protocol",
+  "version": "0.2.0",
+  "description": "Versioned language-neutral worker protocol and portable value codec for RuleReplay integrations",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./conformance/v1/*": "./conformance/v1/*"
+  },
+  "files": [
+    "conformance",
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

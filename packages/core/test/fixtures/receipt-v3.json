@@ -1,0 +1,64 @@
+{
+  "receiptVersion": 3,
+  "id": "RULEREPLAY-LEGACY-0003",
+  "lawId": "legacy.only-zero-is-allowed",
+  "lawKind": "invariant",
+  "description": "Version three canonical evidence remains replayable.",
+  "tier": "pure",
+  "seed": 20260725,
+  "path": "0:1:0:0",
+  "shrinkCount": 3,
+  "shrink": {
+    "source": "fast-check",
+    "complete": true,
+    "seed": 20260725,
+    "path": "0:1:0:0",
+    "count": 3,
+    "durationMs": 1.25,
+    "initial": {
+      "index": 0,
+      "path": "0",
+      "world": 10
+    },
+    "accepted": [
+      {
+        "index": 1,
+        "path": "0:1",
+        "world": 5
+      },
+      {
+        "index": 2,
+        "path": "0:1:0",
+        "world": 2
+      },
+      {
+        "index": 3,
+        "path": "0:1:0:0",
+        "world": 1
+      }
+    ],
+    "final": {
+      "index": 3,
+      "path": "0:1:0:0",
+      "world": 1
+    }
+  },
+  "world": 1,
+  "observations": 1,
+  "history": [],
+  "error": {
+    "name": "Error",
+    "message": "non-zero"
+  },
+  "environment": {
+    "node": "v20.11.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "ruleReplayVersion": "0.1.0"
+  },
+  "createdAt": "2026-07-25T00:00:00.000Z",
+  "replay": "npx rulereplay replay RULEREPLAY-LEGACY-0003",
+  "tags": [
+    "legacy-fixture"
+  ]
+}

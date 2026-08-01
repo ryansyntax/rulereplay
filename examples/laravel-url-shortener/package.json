@@ -1,0 +1,13 @@
+{
+  "name": "rulereplay-example-laravel-url-shortener",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "rulereplay run",
+    "verify": "rulereplay verify"
+  },
+  "devDependencies": {
+    "@rulereplay/cli": "0.1.0",
+    "@rulereplay/php": "0.1.0"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "receiptVersion": 1,
+  "id": "RULEREPLAY-LEGACY-0001",
+  "lawId": "legacy.only-zero-is-allowed",
+  "lawKind": "invariant",
+  "description": "Legacy non-zero worlds remain replayable.",
+  "tier": "pure",
+  "seed": 20260725,
+  "path": "0:1:0:0",
+  "shrinkCount": 3,
+  "world": 1,
+  "observations": 1,
+  "history": [],
+  "error": {
+    "name": "Error",
+    "message": "non-zero"
+  },
+  "environment": {
+    "node": "v20.11.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "ruleReplayVersion": "0.1.0"
+  },
+  "createdAt": "2026-07-25T00:00:00.000Z",
+  "replay": "npx rulereplay replay RULEREPLAY-LEGACY-0001",
+  "tags": [
+    "legacy-fixture"
+  ]
+}

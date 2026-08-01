@@ -1,0 +1,30 @@
+{
+  "name": "@rulereplay/agent",
+  "version": "0.2.0",
+  "description": "Redacted repair packets, relevant-symbol extraction, transaction maps, and patch verification for RuleReplay findings",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@rulereplay/core": "0.2.0",
+    "fast-glob": "^3.3.3",
+    "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,38 @@
+name: Support question
+description: Ask for help choosing or integrating a RuleReplay law.
+title: "support: "
+labels:
+  - support
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never include credentials, customer data, unredacted receipts, or vulnerability details.
+  - type: textarea
+    id: guarantee
+    attributes:
+      label: Guarantee you are trying to test
+      description: Describe the product promise in application language.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current law or approach
+      description: Include a minimal sanitized law definition when possible.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Versions and integration
+      description: List RuleReplay, runtime, framework, and adapter versions.
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety check
+      options:
+        - label: This question contains no sensitive or production data.
+          required: true

@@ -1,0 +1,20 @@
+{
+  "name": "rulereplay/example-php-url-shortener",
+  "description": "Framework-independent PHP URL shortener assurance example",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.2 <8.6"
+  },
+  "require-dev": {
+    "rulereplay/rulereplay": "0.1.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "Example\\UrlShortener\\": "src/"
+    }
+  },
+  "scripts": {
+    "rulereplay": "rulereplay"
+  }
+}

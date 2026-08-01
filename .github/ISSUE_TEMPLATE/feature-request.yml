@@ -1,0 +1,44 @@
+name: Feature proposal
+description: Propose a concrete assurance capability or integration.
+title: "proposal: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: guarantee
+    attributes:
+      label: Product guarantee
+      description: What application promise cannot be expressed or verified today?
+    validations:
+      required: true
+  - type: dropdown
+    id: law
+    attributes:
+      label: Closest existing law
+      options:
+        - Invariant
+        - Metamorph
+        - Parity
+        - Atomic
+        - Race
+        - Integration or execution tier
+        - Protocol or language binding
+    validations:
+      required: true
+  - type: textarea
+    id: gap
+    attributes:
+      label: Why existing extension points are insufficient
+      description: Consider authority(), relation(), transform(), and defineTier() before proposing a new primitive.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Executable acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility and migration impact

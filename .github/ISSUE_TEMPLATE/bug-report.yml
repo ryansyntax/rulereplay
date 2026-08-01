@@ -1,0 +1,55 @@
+name: Bug report
+description: Report reproducible behavior that contradicts a supported RuleReplay contract.
+title: "bug: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report vulnerabilities here. Use the private process in SECURITY.md.
+  - type: input
+    id: versions
+    attributes:
+      label: RuleReplay versions
+      description: List every affected @rulereplay package and/or rulereplay/rulereplay version.
+      placeholder: "@rulereplay/core 0.1.0, rulereplay/rulereplay 0.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include relevant Node, PHP, database, browser, framework, and operating-system versions.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Provide a repository, law, replay command, or minimal code sample with all secrets removed.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and cleanup state
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Safety checks
+      options:
+        - label: I searched existing issues.
+          required: true
+        - label: I removed credentials, customer data, and unredacted receipts.
+          required: true
+        - label: This report is not security-sensitive.
+          required: true

@@ -1,0 +1,66 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+$explicit = getenv('RULEREPLAY_CLI');
+$names = PHP_OS_FAMILY === 'Windows'
+    ? ['rulereplay.cmd', 'rulereplay.exe', 'rulereplay']
+    : ['rulereplay'];
+$roots = [getcwd()];
+if (isset($GLOBALS['_composer_autoload_path'])) {
+    $roots[] = dirname(
+        dirname($GLOBALS['_composer_autoload_path']),
+    );
+}
+
+$candidates = [];
+if (is_string($explicit) && $explicit !== '') {
+    $candidates[] = $explicit;
+}
+foreach (array_unique($roots) as $root) {
+    foreach ($names as $name) {
+        $candidates[] =
+            $root .
+            DIRECTORY_SEPARATOR .
+            'node_modules' .
+            DIRECTORY_SEPARATOR .
+            '.bin' .
+            DIRECTORY_SEPARATOR .
+            $name;
+    }
+}
+$binary = null;
+foreach ($candidates as $candidate) {
+    if (is_file($candidate)) {
+        $binary = $candidate;
+
+        break;
+    }
+}
+if ($binary === null) {
+    fwrite(
+        STDERR,
+        "RuleReplay's Node CLI is required. Install @rulereplay/cli or set RULEREPLAY_CLI.\n",
+    );
+    exit(2);
+}
+
+$command = [$binary, ...array_slice($argv, 1)];
+$process = proc_open(
+    $command,
+    [
+        0 => STDIN,
+        1 => STDOUT,
+        2 => STDERR,
+    ],
+    $pipes,
+    getcwd() ?: null,
+    null,
+    ['bypass_shell' => true],
+);
+if (!is_resource($process)) {
+    fwrite(STDERR, "Unable to start the RuleReplay CLI.\n");
+    exit(2);
+}
+exit(proc_close($process));

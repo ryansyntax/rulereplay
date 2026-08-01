@@ -1,0 +1,38 @@
+{
+  "name": "@rulereplay/cli",
+  "version": "0.2.0",
+  "description": "Command-line runner, replay, visual findings, reports, verification, and investigation for RuleReplay",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "rulereplay": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@rulereplay/core": "0.2.0",
+    "@rulereplay/view-model": "0.2.0",
+    "@rulereplay/viewer": "0.2.0",
+    "fast-glob": "^3.3.3",
+    "jiti": "^2.5.1"
+  },
+  "optionalDependencies": {
+    "@rulereplay/php": "0.2.0"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

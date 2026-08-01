@@ -1,0 +1,33 @@
+{
+  "name": "@rulereplay/vitest",
+  "version": "0.2.0",
+  "description": "Vitest registration, reporting, filtering, and CI integration for RuleReplay",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@rulereplay/core": "0.2.0",
+    "@rulereplay/view-model": "0.2.0",
+    "@rulereplay/viewer": "0.2.0"
+  },
+  "peerDependencies": {
+    "vitest": ">=3 <5"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,44 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/protocol"
+    },
+    {
+      "path": "./packages/php"
+    },
+    {
+      "path": "./packages/core"
+    },
+    {
+      "path": "./packages/view-model"
+    },
+    {
+      "path": "./packages/viewer"
+    },
+    {
+      "path": "./packages/vitest"
+    },
+    {
+      "path": "./packages/cli"
+    },
+    {
+      "path": "./packages/next"
+    },
+    {
+      "path": "./packages/postgres"
+    },
+    {
+      "path": "./packages/mysql"
+    },
+    {
+      "path": "./packages/xstate"
+    },
+    {
+      "path": "./packages/playwright"
+    },
+    {
+      "path": "./packages/agent"
+    }
+  ]
+}

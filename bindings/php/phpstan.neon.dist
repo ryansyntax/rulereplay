@@ -1,0 +1,11 @@
+includes:
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+
+parameters:
+    level: max
+    phpVersion: 80200
+    paths:
+        - src
+        - tests/Unit
+    reportUnmatchedIgnoredErrors: true
+    treatPhpDocTypesAsCertain: true

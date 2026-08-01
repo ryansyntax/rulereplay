@@ -1,0 +1,160 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      published: ${{ steps.changesets.outputs.published }}
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: rulereplay
+          POSTGRES_USER: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: rulereplay
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h localhost -prulereplay"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      RULEREPLAY_LIVE_BROWSER: "1"
+      RULEREPLAY_TEST_DATABASE_URL: postgresql://postgres:rulereplay@127.0.0.1:5432/postgres
+      RULEREPLAY_TEST_MYSQL_URL: mysql://root:rulereplay@127.0.0.1:3306/mysql
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          coverage: none
+          tools: composer:v2
+
+      - name: Use trusted-publishing npm
+        run: npm install --global npm@11.14.0
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium firefox webkit
+
+      - run: npm run verify
+
+      - run: npm run test:consumers
+
+      - run: npm run release:audit
+
+      - run: npm run benchmark:ci
+
+      - name: Create version pull request or publish
+        id: changesets
+        uses: changesets/action@v1
+        with:
+          version: npm run version-packages
+          publish: npm run release:ci
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          RULEREPLAY_PUBLISH: "1"
+          NPM_CONFIG_PROVENANCE: "true"
+
+      - name: Retain release evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rulereplay-release-evidence
+          path: .local/release
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 90
+
+  composer-release:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/checkout@v6
+        with:
+          repository: ${{ vars.RULEREPLAY_PHP_RELEASE_REPOSITORY }}
+          token: ${{ secrets.RULEREPLAY_PHP_RELEASE_TOKEN }}
+          path: .local/composer-repository
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          coverage: none
+          tools: composer:v2
+
+      - run: npm ci
+
+      - name: Prepare Composer release
+        run: >-
+          npm run composer:release:prepare --
+          --directory .local/composer-release
+
+      - name: Publish Composer release
+        env:
+          RULEREPLAY_COMPOSER_PUBLISH: "1"
+          RULEREPLAY_PHP_RELEASE_REPOSITORY: ${{ vars.RULEREPLAY_PHP_RELEASE_REPOSITORY }}
+          PACKAGIST_USERNAME: ${{ secrets.PACKAGIST_USERNAME }}
+          PACKAGIST_API_TOKEN: ${{ secrets.PACKAGIST_API_TOKEN }}
+        run: >-
+          npm run composer:release:publish --
+          --directory .local/composer-release
+          --repository-directory .local/composer-repository
+
+      - name: Retain Composer release evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rulereplay-composer-release-evidence
+          path: .local/composer-release
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 90

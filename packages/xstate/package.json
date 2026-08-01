@@ -1,0 +1,31 @@
+{
+  "name": "@rulereplay/xstate",
+  "version": "0.2.0",
+  "description": "XState v5 bounded path generation, execution, coverage, and model/runtime parity for RuleReplay",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@rulereplay/core": "0.2.0",
+    "@xstate/graph": "^3.0.4",
+    "fast-check": "^4.9.0",
+    "xstate": "^5.20.2"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

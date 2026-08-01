@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "seed": 20260726,
+  "pure": {
+    "warmups": 1,
+    "samples": 5,
+    "runsPerSample": 10000
+  },
+  "cache": {
+    "runs": 2000
+  },
+  "shrink": {
+    "warmups": 1,
+    "samples": 5
+  },
+  "promotion": {
+    "warmups": 1,
+    "samples": 3,
+    "laws": 8,
+    "runsPerTier": 100,
+    "concurrency": 4
+  },
+  "postgresql": {
+    "warmups": 1,
+    "samples": 5
+  },
+  "mysql": {
+    "warmups": 1,
+    "samples": 5
+  },
+  "guardrails": {
+    "pureMedianCasesPerSecond": 1000,
+    "cacheHitRate": 1,
+    "shrinkMedianDurationMs": 2000,
+    "promotionMedianWallDurationMs": 5000,
+    "postgresMedianReadyDurationMs": 5000,
+    "mysqlMedianReadyDurationMs": 5000
+  }
+}

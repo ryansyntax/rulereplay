@@ -1,0 +1,62 @@
+name: Protocol conformance
+
+on:
+  push:
+    paths:
+      - "packages/protocol/**"
+      - "bindings/php/src/Protocol/**"
+      - "bindings/php/src/BigInteger.php"
+      - "bindings/php/src/Bytes.php"
+      - "bindings/php/src/Record.php"
+      - "bindings/php/tests/Conformance/**"
+      - "scripts/protocol-*.mjs"
+      - ".github/workflows/protocol-conformance.yml"
+  pull_request:
+    paths:
+      - "packages/protocol/**"
+      - "bindings/php/src/Protocol/**"
+      - "bindings/php/src/BigInteger.php"
+      - "bindings/php/src/Bytes.php"
+      - "bindings/php/src/Record.php"
+      - "bindings/php/tests/Conformance/**"
+      - "scripts/protocol-*.mjs"
+      - ".github/workflows/protocol-conformance.yml"
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: protocol-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  differential:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "20.19"
+          cache: npm
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          coverage: none
+
+      - run: npm ci
+
+      - run: npm run test:conformance
+
+      - name: Differential fuzzing
+        if: github.event_name != 'schedule'
+        run: npm run test:fuzz -- --seed 20260728 --runs 2000
+
+      - name: Extended scheduled differential fuzzing
+        if: github.event_name == 'schedule'
+        run: npm run test:fuzz -- --seed ${{ github.run_id }} --runs 20000

@@ -1,0 +1,7 @@
+links_redirect:
+  path: /r/{slug}
+  controller: App\Controller\RedirectController
+  methods:
+    - GET
+  requirements:
+    slug: "[A-Za-z0-9]{1,12}"

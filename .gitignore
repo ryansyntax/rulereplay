@@ -1,0 +1,17 @@
+node_modules/
+vendor/
+dist/
+coverage/
+*.tsbuildinfo
+.rulereplay/cache/
+.rulereplay/findings/
+.rulereplay/postgres-inspections/
+.rulereplay/postgres-templates/
+.rulereplay/mysql-inspections/
+.rulereplay/mutations/
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/
+.local/

@@ -1,0 +1,21 @@
+{
+  "name": "rulereplay-consumer-vitest",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@rulereplay/core": "__RULEREPLAY_CORE__",
+    "@rulereplay/view-model": "__RULEREPLAY_VIEW-MODEL__",
+    "@rulereplay/viewer": "__RULEREPLAY_VIEWER__",
+    "@rulereplay/vitest": "__RULEREPLAY_VITEST__"
+  },
+  "devDependencies": {
+    "@types/node": "^24.1.0",
+    "typescript": "7.0.2",
+    "vitest": "4.1.10"
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "protocol": "rulereplay-worker",
+  "version": 1,
+  "valid": [
+    {
+      "name": "null",
+      "wireJson": "null"
+    },
+    {
+      "name": "boolean",
+      "wireJson": "true"
+    },
+    {
+      "name": "unicode string",
+      "wireJson": "\"RuleReplay agrees — 同意\""
+    },
+    {
+      "name": "maximum safe integer",
+      "wireJson": "9007199254740991"
+    },
+    {
+      "name": "finite decimal",
+      "wireJson": "-1234.125"
+    },
+    {
+      "name": "negative zero",
+      "wireJson": "{\"$ruleReplayProtocol\":[\"number\",\"-0\"]}"
+    },
+    {
+      "name": "wide positive integer",
+      "wireJson": "{\"$ruleReplayProtocol\":[\"bigint\",\"9223372036854775807\"]}"
+    },
+    {
+      "name": "wide negative integer",
+      "wireJson": "{\"$ruleReplayProtocol\":[\"bigint\",\"-9223372036854775808\"]}"
+    },
+    {
+      "name": "UTC date with milliseconds",
+      "wireJson": "{\"$ruleReplayProtocol\":[\"date\",\"2026-07-28T04:05:06.007Z\"]}"
+    },
+    {
+      "name": "empty bytes",
+      "wireJson": "{\"$ruleReplayProtocol\":[\"bytes\",\"\"]}"
+    },
+    {
+      "name": "binary bytes",
+      "wireJson": "{\"$ruleReplayProtocol\":[\"bytes\",\"AAEC/w==\"]}"
+    },
+    {
+      "name": "empty list",
+      "wireJson": "[]"
+    },
+    {
+      "name": "empty record",
+      "wireJson": "{}"
+    },
+    {
+      "name": "nested product record",
+      "wireJson": "{\"code\":\"abc_123\",\"active\":true,\"metrics\":{\"clicks\":7},\"tags\":[\"public\",\"short\"]}"
+    },
+    {
+      "name": "escaped reserved and prototype-like keys",
+      "wireJson": "{\"$ruleReplayProtocol\":[\"object\",[[\"$ruleReplayProtocol\",[\"ordinary\",\"product\",\"data\"]],[\"__proto__\",{\"safe\":true}],[\"constructor\",\"value\"]]]}"
+    }
+  ],
+  "invalid": [
+    {
+      "name": "malformed JSON",
+      "wireJson": "{"
+    },
+    {
+      "name": "noncanonical reserved field",
+      "wireJson": "{\"$ruleReplayProtocol\":\"ordinary\"}"
+    },
+    {
+      "name": "empty record key",
+      "wireJson": "{\"\":true}"
+    },
+    {
+      "name": "unpaired Unicode surrogate",
+      "wireJson": "\"\\ud800\""
+    },
+    {
+      "name": "unescaped reserved field among record data",
+      "wireJson": "{\"$ruleReplayProtocol\":[\"ordinary\"],\"other\":true}"
+    },
+    {
+      "name": "unknown tag",
+      "wireJson": "{\"$ruleReplayProtocol\":[\"unknown\",\"value\"]}"
+    },
+    {
+      "name": "invalid negative-zero payload",
+      "wireJson": "{\"$ruleReplayProtocol\":[\"number\",\"0\"]}"
+    },
+    {
+      "name": "big integer with leading zero",
+      "wireJson": "{\"$ruleReplayProtocol\":[\"bigint\",\"01\"]}"
+    },
+    {
+      "name": "negative-zero big integer",
+      "wireJson": "{\"$ruleReplayProtocol\":[\"bigint\",\"-0\"]}"
+    },
+    {
+      "name": "noncanonical date",
+      "wireJson": "{\"$ruleReplayProtocol\":[\"date\",\"2026-07-28T04:05:06Z\"]}"
+    },
+    {
+      "name": "extended-year date",
+      "wireJson": "{\"$ruleReplayProtocol\":[\"date\",\"+010000-01-01T00:00:00.000Z\"]}"
+    },
+    {
+      "name": "invalid base64",
+      "wireJson": "{\"$ruleReplayProtocol\":[\"bytes\",\"abc\"]}"
+    },
+    {
+      "name": "tagged object payload is not an entry list",
+      "wireJson": "{\"$ruleReplayProtocol\":[\"object\",{}]}"
+    },
+    {
+      "name": "duplicate tagged object keys",
+      "wireJson": "{\"$ruleReplayProtocol\":[\"object\",[[\"code\",1],[\"code\",2]]]}"
+    },
+    {
+      "name": "empty tagged object key",
+      "wireJson": "{\"$ruleReplayProtocol\":[\"object\",[[\"\",1]]]}"
+    },
+    {
+      "name": "unsafe untagged integer",
+      "wireJson": "9007199254740992"
+    },
+    {
+      "name": "excessive nesting",
+      "generator": {
+        "type": "nested-array",
+        "depth": 66
+      }
+    }
+  ]
+}

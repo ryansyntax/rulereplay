@@ -1,0 +1,71 @@
+{
+  "name": "rulereplay/rulereplay",
+  "description": "Native PHP law authoring and persistent worker SDK for RuleReplay",
+  "keywords": [
+    "assurance",
+    "concurrency-testing",
+    "fault-injection",
+    "property-based-testing",
+    "testing"
+  ],
+  "homepage": "https://github.com/rulereplay/rulereplay",
+  "type": "library",
+  "license": "MIT",
+  "support": {
+    "issues": "https://github.com/rulereplay/rulereplay/issues",
+    "source": "https://github.com/rulereplay/rulereplay"
+  },
+  "require": {
+    "php": ">=8.2 <8.6"
+  },
+  "require-dev": {
+    "friendsofphp/php-cs-fixer": "^3.95.17",
+    "phpstan/phpstan": "^2.2.6",
+    "phpstan/phpstan-strict-rules": "^2.0",
+    "phpunit/phpunit": "^11.5.56"
+  },
+  "autoload": {
+    "psr-4": {
+      "RuleReplay\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "RuleReplay\\Tests\\": "tests/Unit/"
+    }
+  },
+  "bin": [
+    "bin/rulereplay",
+    "bin/rulereplay-worker"
+  ],
+  "archive": {
+    "exclude": [
+      "/.php-cs-fixer.dist.php",
+      "/composer.lock",
+      "/phpstan.neon.dist",
+      "/phpunit.xml.dist",
+      "/tests"
+    ]
+  },
+  "config": {
+    "allow-plugins": false,
+    "platform": {
+      "php": "8.2.0"
+    },
+    "sort-packages": true
+  },
+  "scripts": {
+    "analyse": "@php vendor/bin/phpstan analyse --configuration=phpstan.neon.dist --no-progress",
+    "format": "@php vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php",
+    "format:check": "@php vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php --dry-run --diff",
+    "test": [
+      "@php vendor/bin/phpunit --configuration=phpunit.xml.dist",
+      "@php tests/run.php"
+    ],
+    "quality": [
+      "@format:check",
+      "@analyse",
+      "@test"
+    ]
+  }
+}

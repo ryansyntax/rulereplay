@@ -1,0 +1,21 @@
+{
+  "name": "rulereplay-consumer-typescript",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node dist/index.js && rulereplay version"
+  },
+  "dependencies": {
+    "@rulereplay/agent": "__RULEREPLAY_AGENT__",
+    "@rulereplay/cli": "__RULEREPLAY_CLI__",
+    "@rulereplay/core": "__RULEREPLAY_CORE__",
+    "@rulereplay/view-model": "__RULEREPLAY_VIEW-MODEL__",
+    "@rulereplay/viewer": "__RULEREPLAY_VIEWER__"
+  },
+  "devDependencies": {
+    "@types/node": "^24.1.0",
+    "typescript": "7.0.2"
+  }
+}

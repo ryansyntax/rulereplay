@@ -1,0 +1,2333 @@
+# RuleReplay
+
+## Executable laws for applications that must agree
+
+### Full Product Brief
+
+---
+
+# 1. Executive summary
+
+RuleReplay is a TypeScript assurance framework for expressing and testing the behavioural laws that must remain true across an entire application.
+
+It is designed for complex systems where the same business truth is represented in many places:
+
+* domain logic;
+* state machines;
+* PostgreSQL or MySQL;
+* API routes;
+* background jobs;
+* reports;
+* dashboards;
+* inboxes;
+* audit logs;
+* webhooks;
+* email delivery;
+* browser interfaces.
+
+Each part may behave correctly in isolation while the application as a whole becomes contradictory.
+
+A database may correctly record an open remediation while the supplier portal tells the supplier to wait. A report may show GREEN while the core compliance engine identifies missing evidence. An email provider may accept a reminder while a local persistence failure causes the worker to send it again.
+
+RuleReplay gives developers five small, expressive primitives for describing these system-wide guarantees:
+
+```ts
+invariant(...)
+metamorph(...)
+parity(...)
+atomic(...)
+race(...)
+```
+
+These laws are executed against generated scenarios and may be proven through progressively more realistic tiers:
+
+```text
+Pure domain logic
+→ XState model
+→ PostgreSQL or MySQL
+→ Next.js route
+→ Background worker
+→ Browser
+```
+
+When a law fails, RuleReplay shrinks the scenario to the smallest reproducible contradiction and produces a deterministic, repair-ready receipt for a developer or coding agent.
+
+> **XState maps where a workflow can go. RuleReplay proves that the rest of the application preserves its meaning.**
+
+---
+
+# 2. Product vision
+
+The long-term vision is to make application-level behavioural assurance as readable and normal as unit testing.
+
+A developer should be able to express:
+
+```ts
+parity({
+  id: 'reports.preserve-core-compliance',
+  // ...
+});
+```
+
+and immediately communicate:
+
+> These components claim to represent the same business truth. They must agree.
+
+They should be able to express:
+
+```ts
+atomic({
+  id: 'exceptions.approval-commits-with-compliance',
+  // ...
+});
+```
+
+and communicate:
+
+> These effects form one business transition. They must commit together or not at all.
+
+RuleReplay should become the natural tool for systems where correctness depends on relationships rather than isolated outputs.
+
+Its purpose is not merely to run more tests.
+
+Its purpose is to make previously implicit product laws:
+
+* explicit;
+* executable;
+* generative;
+* replayable;
+* understandable by humans;
+* usable by coding agents.
+
+---
+
+# 3. The problem
+
+Traditional testing tools illuminate different parts of an application.
+
+## Unit tests
+
+Unit tests answer:
+
+> Does this function produce the expected result for this example?
+
+They are fast and useful, but local.
+
+## Decision matrices
+
+Matrices answer:
+
+> Which combinations of conditions have been considered?
+
+They are effective at finding missing branches and forgotten interactions, but they become unwieldy as the number of dimensions grows.
+
+## XState and state machines
+
+State machines answer:
+
+> Which states and transitions are legal over time?
+
+They make lifecycle semantics visible, but they do not inherently prove that reports, database transactions, notifications, audit exports, or browser surfaces preserve those semantics.
+
+## Integration tests
+
+Integration tests prove selected real-world flows, but the developer must generally anticipate each scenario.
+
+## End-to-end tests
+
+End-to-end tests verify user journeys, but they are comparatively slow and usually cover a narrow collection of examples.
+
+---
+
+## The missing layer
+
+The most damaging application bugs often exist between these systems.
+
+```text
+Core compliance: RED
+Reports: GREEN
+Supplier detail: RED
+Audit readiness: GREEN
+```
+
+Or:
+
+```text
+Database:
+  remediation = OPEN
+
+Buyer inbox:
+  supplier must upload
+
+Supplier portal:
+  wait_for_review
+```
+
+Or:
+
+```text
+Provider:
+  email accepted
+
+Database:
+  no receipt
+
+Retry worker:
+  sends a second email
+```
+
+Every individual subsystem can pass its own tests.
+
+The product remains wrong.
+
+RuleReplay tests the relationships between subsystems.
+
+---
+
+# 4. Core product proposition
+
+> **Define the laws your application must obey. RuleReplay generates the cases, runs the real system, and finds where its stories stop matching.**
+
+RuleReplay is built around five questions:
+
+1. **Invariant:** What must always be true?
+2. **Metamorph:** What changes must preserve meaning?
+3. **Parity:** Which authorities must agree?
+4. **Atomic:** Which effects must commit together?
+5. **Race:** How must competing actions converge?
+
+This vocabulary is the product.
+
+The underlying implementation may involve property generation, shrinking, fault injection, database isolation, transaction observation, model-based execution, and deterministic replay.
+
+The public API should remain calm.
+
+---
+
+# 5. Product principles
+
+## 5.1 Beauty is functional
+
+Beautiful code is not decoration.
+
+A beautiful RuleReplay law should:
+
+* reveal its intention immediately;
+* use ordinary product language;
+* avoid unnecessary configuration;
+* infer types naturally;
+* make incorrect usage difficult;
+* produce useful errors;
+* remain readable after hundreds of laws exist.
+
+A developer should understand a law before understanding RuleReplay’s internals.
+
+```ts
+parity({
+  id: 'inbox-and-digest-show-the-same-renewal-work',
+
+  given: renewalWorld(),
+
+  authorities: {
+    inbox: loadInboxRenewals,
+    digest: buildOwnerDigest,
+  },
+
+  observe: renewalTruth,
+
+  must: agree(),
+});
+```
+
+No ceremony. No hidden meaning. No fluent builder requiring excavation.
+
+---
+
+## 5.2 A tiny public API
+
+The initial public vocabulary should remain intentionally constrained:
+
+```ts
+invariant()
+metamorph()
+parity()
+atomic()
+race()
+```
+
+Supporting relations should also remain small:
+
+```ts
+agree()
+unchanged()
+allOrNothing()
+oneWinner()
+never()
+subsetOf()
+```
+
+New primitives should be added only when they represent a genuinely distinct kind of behavioural guarantee.
+
+---
+
+## 5.3 Speed by architecture
+
+RuleReplay must not make every test run expensive.
+
+The execution strategy should be tiered:
+
+```text
+Generate broadly in pure logic.
+Shrink cheaply.
+Promote minimal high-risk cases to PostgreSQL.
+Run only selected proofs through routes and browsers.
+```
+
+The fastest tier explores.
+
+The realistic tiers confirm.
+
+---
+
+## 5.4 Failures should be exceptionally good
+
+A passing test needs little explanation.
+
+A failing RuleReplay law should answer:
+
+* What product guarantee failed?
+* What was the smallest scenario?
+* What changed?
+* Which authorities disagreed?
+* What sequence led there?
+* Where was identity preserved?
+* Where was it lost?
+* What committed?
+* What rolled back?
+* How can the failure be replayed?
+* Which runtime symbols are relevant?
+
+RuleReplay should treat diagnostic quality as a first-class feature rather than an afterthought bolted onto a stack trace.
+
+---
+
+## 5.5 Framework independence
+
+RuleReplay must not require:
+
+* XState;
+* Next.js;
+* Prisma;
+* PostgreSQL;
+* Playwright;
+* Vitest.
+
+The core is TypeScript-first and execution-tier agnostic.
+
+Integrations should be optional packages.
+
+---
+
+## 5.6 Models must remain independent
+
+RuleReplay must discourage teams from generating an expected model by copying production logic.
+
+If the production code groups requirements by type and the model groups requirements by type, parity proves only that the same assumption was duplicated.
+
+RuleReplay should encourage independent authorities:
+
+```text
+Product contract
+Domain oracle
+XState model
+Runtime implementation
+Database projection
+User-facing surface
+```
+
+Agreement is valuable only when the authorities are meaningfully independent.
+
+---
+
+## 5.7 Ambiguity fails closed
+
+RuleReplay should favour exact, durable identity:
+
+```text
+requirementId before requirementType
+siteId before supplier-level grouping
+occurrenceId before message category
+requestId before document type
+```
+
+If identity is ambiguous, the result should remain visibly ambiguous rather than being silently assigned to the first convenient sibling.
+
+---
+
+# 6. Target users
+
+## Primary users
+
+### TypeScript SaaS teams
+
+Especially teams building:
+
+* workflow software;
+* compliance products;
+* financial systems;
+* approval tools;
+* procurement platforms;
+* booking systems;
+* document workflows;
+* subscriptions;
+* marketplaces;
+* identity and account-security systems.
+
+### Technical leads and senior engineers
+
+Engineers responsible for correctness across several modules and execution boundaries.
+
+### AI-assisted engineering teams
+
+Teams using Codex or other coding agents for long-running implementation and repair tasks.
+
+RuleReplay transforms a giant repository into a collection of small, replayable behavioural contradictions.
+
+### Reliability and quality engineers
+
+People already working with:
+
+* property-based tests;
+* state machines;
+* integration tests;
+* fault injection;
+* concurrency testing;
+* model-based assurance.
+
+---
+
+# 7. The five RuleReplay laws
+
+## 7.1 Invariant
+
+An invariant describes a truth that must hold in every generated world.
+
+```ts
+import {
+  invariant,
+} from '@rulereplay/core';
+
+export const missingRequiredNeverGreen =
+  invariant({
+    id:
+      'compliance.missing-required-work-is-never-green',
+
+    given:
+      complianceWorld(),
+
+    run:
+      evaluateCompliance,
+
+    must: ({ result }) => {
+      if (
+        result.missingRequirementKeys.length >
+        0
+      ) {
+        expect(result.status)
+          .not.toBe('GREEN');
+      }
+    },
+  });
+```
+
+Typical invariants:
+
+```text
+Missing applicable evidence can never produce GREEN.
+
+One exception may cover only one exact obligation.
+
+An unresolved remediation must remain actionable.
+
+A superseded document cannot satisfy current evidence.
+
+A successful security mutation must have an audit event.
+
+A stale worker cannot alter a replacement worker’s claim.
+```
+
+### API shape
+
+```ts
+invariant({
+  id,
+  description?,
+  given,
+  run,
+  observe?,
+  must,
+  covers?,
+  tags?,
+});
+```
+
+---
+
+## 7.2 Metamorph
+
+A metamorphic law applies a transformation that should preserve business meaning.
+
+```ts
+import {
+  metamorph,
+  unchanged,
+} from '@rulereplay/core';
+
+export const requirementOrderLaw =
+  metamorph({
+    id:
+      'template.requirement-order-is-a-semantic-no-op',
+
+    given:
+      repeatedRequirementTemplate(),
+
+    change:
+      reverseRequirementOrder,
+
+    run:
+      calculateTemplateTransition,
+
+    observe: result => ({
+      added:
+        result.addedRequirementKeys,
+
+      changed:
+        result.changedRequirementKeys,
+
+      removed:
+        result.removedRequirementKeys,
+    }),
+
+    must:
+      unchanged(),
+  });
+```
+
+Useful transformations include:
+
+* reorder a collection;
+* rename a label while retaining a stable ID;
+* add an unrelated sibling;
+* switch between equivalent routes;
+* repeat an idempotent event;
+* change pagination;
+* alter batching;
+* move unrelated work to another site;
+* shift time zones while preserving an instant;
+* retry a durable occurrence.
+
+### Composition
+
+Transformations should be named and composable:
+
+```ts
+change: pipe(
+  renameRequirementLabel(),
+  reorderRequirements(),
+  addUnrelatedSibling(),
+);
+```
+
+The applied transformation names should appear in failure receipts.
+
+---
+
+## 7.3 Parity
+
+Parity compares independent authorities that claim to represent the same truth.
+
+```ts
+import {
+  parity,
+  agree,
+} from '@rulereplay/core';
+
+export const complianceParity =
+  parity({
+    id:
+      'reports.preserve-core-compliance',
+
+    given:
+      supplierWithRepeatedRequirements(),
+
+    authorities: {
+      core:
+        calculateCoreCompliance,
+
+      reports:
+        calculateReportCompliance,
+
+      detail:
+        calculateSupplierDetailCompliance,
+
+      audit:
+        calculateAuditReadiness,
+    },
+
+    observe: result => ({
+      status:
+        result.status,
+
+      missingRequirementKeys:
+        [...result.missingRequirementKeys]
+          .sort(),
+    }),
+
+    must:
+      agree(),
+  });
+```
+
+Parity is RuleReplay’s defining feature.
+
+It can compare:
+
+* core logic with reports;
+* domain command with API route;
+* XState model with PostgreSQL runtime;
+* inbox with daily digest;
+* request history with audit export;
+* database ownership with browser presentation;
+* webhook payload with committed state;
+* current projection with point-in-time reconstruction.
+
+### No privileged “actual”
+
+Parity should name every authority.
+
+Avoid:
+
+```text
+expected
+actual
+```
+
+Prefer:
+
+```text
+core
+reports
+database
+browser
+model
+```
+
+The names explain the disagreement.
+
+---
+
+## 7.4 Atomic
+
+Atomic laws prove that one business transition commits as one unit.
+
+```ts
+import {
+  atomic,
+  allOrNothing,
+} from '@rulereplay/core';
+
+export const submissionAtomicity =
+  atomic({
+    id:
+      'submission.commits-with-current-compliance',
+
+    given:
+      oldRequestWithNewerTemplate(),
+
+    act:
+      submitSupplierRequest,
+
+    failAt: [
+      'submission.after-claim',
+      'submission.after-create',
+      'submission.before-compliance',
+      'submission.after-audit',
+      'submission.before-outbox',
+      'submission.before-commit',
+    ],
+
+    observe:
+      loadSubmissionTruth,
+
+    must:
+      allOrNothing({
+        effects: [
+          'requestCompletion',
+          'immutableSubmission',
+          'currentCompliance',
+          'audit',
+          'webhookIntent',
+          'notificationIntent',
+        ],
+      }),
+  });
+```
+
+Atomic laws identify:
+
+* partial commits;
+* audits outside the transaction;
+* projections calculated after commit;
+* successful operations reported as failures;
+* secrets returned from failed transactions;
+* retries that cannot repair a previously committed transition;
+* provider claims marked successful before acceptance.
+
+### Named failpoints
+
+Production operations should optionally expose a no-op probe:
+
+```ts
+export interface RuleReplayProbe {
+  hit(
+    name: string,
+    data?: Record<string, unknown>,
+  ): Promise<void>;
+}
+```
+
+Production:
+
+```ts
+const probe =
+  dependencies.probe ??
+  noopRuleReplayProbe;
+```
+
+Tests may use that probe to:
+
+* throw;
+* pause;
+* record;
+* reorder;
+* inspect transaction state.
+
+---
+
+## 7.5 Race
+
+Race laws verify how competing actions converge.
+
+```ts
+import {
+  race,
+  oneWinner,
+} from '@rulereplay/core';
+
+export const exceptionApprovalRace =
+  race({
+    id:
+      'exceptions.concurrent-approvals-converge',
+
+    given:
+      supplierWithoutException(),
+
+    contenders: {
+      count: 4,
+
+      act: world =>
+        approveException({
+          supplierId:
+            world.supplierId,
+
+          requirementId:
+            world.requirementId,
+        }),
+    },
+
+    observe:
+      loadExceptionTruth,
+
+    must:
+      oneWinner({
+        activeExceptions: 1,
+        finalCompliance: 'AMBER',
+      }),
+  });
+```
+
+Race laws may verify:
+
+* winner count;
+* loser status;
+* final database state;
+* audit count;
+* outbox count;
+* provider calls;
+* fencing-token behaviour;
+* deterministic delivery identities.
+
+```ts
+race({
+  id:
+    'reminders.one-occurrence-per-cooldown',
+
+  given:
+    supplierWithCorrectionDue(),
+
+  contenders: {
+    count: 8,
+    act:
+      sendCorrectionReminder,
+  },
+
+  observe:
+    loadReminderTruth,
+
+  must:
+    oneWinner({
+      loserStatus: 429,
+      providerCalls: 1,
+    }),
+});
+```
+
+---
+
+# 8. Worlds
+
+A RuleReplay world is a complete generated business scenario.
+
+```ts
+type SupplierWorld = {
+  organizationId: string;
+  supplierId: string;
+  sites: SiteFixture[];
+  templates: TemplateFixture[];
+  requests: RequestFixture[];
+  requirements: RequirementFixture[];
+  documents: DocumentFixture[];
+  exceptions: ExceptionFixture[];
+  remediations: RemediationFixture[];
+  notifications: NotificationFixture[];
+  now: Date;
+};
+```
+
+Worlds should describe product reality rather than test-runner plumbing.
+
+```ts
+const generatedWorld =
+  supplierWorld({
+    sites:
+      between(1, 3),
+
+    requirements:
+      requirements({
+        count:
+          between(1, 5),
+
+        repeatedTypes:
+          sometimes(),
+      }),
+
+    templateVersions:
+      between(1, 3),
+
+    history:
+      generatedLifecycleHistory(),
+  });
+```
+
+RuleReplay should accept native fast-check arbitraries as well as its own convenience wrappers.
+
+---
+
+# 9. Observations and semantic truth
+
+Raw results contain details that should not determine behavioural agreement:
+
+* random IDs;
+* trace IDs;
+* timestamps;
+* row ordering;
+* provider metadata;
+* generated filenames.
+
+RuleReplay compares observations.
+
+```ts
+const complianceTruth = (
+  result: ComplianceResult,
+) => ({
+  status:
+    result.status,
+
+  missingKeys:
+    [...result.missingKeys]
+      .sort(),
+
+  exceptionKeys:
+    [...result.exceptionKeys]
+      .sort(),
+});
+```
+
+## Canonicalisation
+
+```ts
+observe:
+  canonical({
+    sort: [
+      'missingKeys',
+      'exceptionKeys',
+    ],
+
+    omit: [
+      'generatedAt',
+      'traceId',
+    ],
+  }),
+```
+
+RuleReplay’s semantic diff should favour a domain-oriented output:
+
+```text
+Core:
+  status: RED
+  missing:
+    - OTHER:custom-safety-plan
+
+Reports:
+  status: GREEN
+  missing: []
+```
+
+Not:
+
+```text
+Object mismatch at $.data[0].projection.status
+```
+
+Machines deserve better diagnostics too.
+
+---
+
+# 10. Execution tiers
+
+One law may be exercised through multiple tiers.
+
+```text
+Pure
+Model
+PostgreSQL or MySQL
+Route
+Worker
+Browser
+```
+
+## 10.1 Pure tier
+
+Fast and highly generative.
+
+```ts
+runLaw(complianceParity, {
+  tier: pure({
+    runs: 1_000,
+  }),
+});
+```
+
+Use the pure tier to:
+
+* explore combinations;
+* generate histories;
+* apply transformations;
+* shrink failures;
+* validate independent domain oracles.
+
+## 10.2 XState tier
+
+Optional.
+
+```ts
+const paths =
+  fromMachine(
+    remediationMachine,
+    {
+      maxSteps: 8,
+    },
+  );
+```
+
+```ts
+parity({
+  id:
+    'remediation.runtime-matches-model',
+
+  given:
+    paths,
+
+  authorities: {
+    model:
+      executeXStatePath,
+
+    runtime:
+      executeProductionPath,
+  },
+
+  observe:
+    remediationTruth,
+
+  must:
+    agree(),
+});
+```
+
+XState supplies:
+
+* states;
+* transitions;
+* guards;
+* legal event paths.
+
+RuleReplay proves that surrounding application surfaces preserve their meaning.
+
+## 10.3 PostgreSQL tier
+
+Uses disposable, fully migrated databases.
+
+```ts
+runLaw(complianceParity, {
+  tier: postgres({
+    createDatabase:
+      createDisposableDatabase,
+
+    migrate:
+      applyAllMigrations,
+
+    seed:
+      seedWorld,
+
+    observe:
+      loadBusinessTruth,
+
+    dispose:
+      dropDatabase,
+
+    runs: 40,
+  }),
+});
+```
+
+This proves:
+
+* real Prisma selectors;
+* transaction boundaries;
+* rollback behaviour;
+* advisory locks;
+* unique constraints;
+* triggers;
+* point-in-time projections;
+* actual concurrent callers.
+
+## 10.4 MySQL tier
+
+Uses a separate MySQL-specific adapter rather than weakening both database
+integrations behind a generic SQL facade.
+
+```ts
+runLaw(complianceParity, {
+  tier: mysql({
+    createDatabase:
+      createDisposableMySqlDatabase,
+
+    migrate:
+      applyAllMigrations,
+
+    migrationProof: {
+      directory:
+        'prisma/migrations',
+    },
+
+    storageEngineProof: {
+      tables: [
+        'remediations',
+        'audit_log',
+        'outbox',
+      ],
+    },
+
+    seed:
+      seedWorld,
+
+    runs: 40,
+  }),
+});
+```
+
+This proves:
+
+* isolated production-shaped schemas;
+* exact repository and applied migration checksums;
+* completed, non-rolled-back migration state;
+* InnoDB storage for atomic effects;
+* transaction rollback and post-commit classification;
+* connection-scoped advisory locks;
+* unique constraints under actual concurrent callers.
+
+MySQL 8.0 and 8.4 LTS are supported release lines. MariaDB requires its own
+compatibility proof and must not be silently treated as MySQL.
+
+## 10.5 Next.js route tier
+
+Executes real App Router handlers.
+
+```ts
+import {
+  nextRoute,
+} from '@rulereplay/next';
+
+import {
+  POST,
+} from '@/app/api/supplier/submit/route';
+
+const submitRoute =
+  nextRoute({
+    handler: POST,
+
+    request: world =>
+      new Request(
+        'http://localhost/api/supplier/submit',
+        {
+          method: 'POST',
+
+          headers: {
+            authorization:
+              `Bearer ${world.token}`,
+
+            'content-type':
+              'application/json',
+          },
+
+          body:
+            JSON.stringify(
+              world.payload,
+            ),
+        },
+      ),
+  });
+```
+
+## 10.6 Worker tier
+
+Background jobs should be executable as authorities:
+
+```ts
+const ownerDigest =
+  workerAuthority({
+    run:
+      runDailyOwnerDigestJob,
+
+    observe:
+      loadDigestDeliveryTruth,
+  });
+```
+
+## 10.7 Browser tier
+
+Uses Playwright for selected, minimal worlds.
+
+```ts
+const supplierPortal =
+  browserAuthority({
+    start: world =>
+      `/supplier/${world.token}`,
+
+    observe: async ({
+      page,
+    }) => ({
+      nextAction:
+        await page
+          .getByTestId('next-action')
+          .innerText(),
+
+      missingRequirements:
+        await page
+          .getByTestId(
+            'missing-requirement',
+          )
+          .allTextContents(),
+    }),
+  });
+```
+
+Browser runs should confirm high-risk findings, not perform the bulk of exploration.
+
+---
+
+# 11. Performance and speed
+
+Speed is a primary design constraint.
+
+RuleReplay should be capable of running continuously in a normal development workflow.
+
+## 11.1 Explore cheap, prove expensive
+
+The default process:
+
+```text
+1. Generate hundreds or thousands of worlds in pure logic.
+2. Detect a contradiction.
+3. Shrink it in the pure tier.
+4. Promote the minimal world into PostgreSQL.
+5. Promote only critical cases into route or browser tiers.
+```
+
+Do not begin by creating 1,000 disposable databases.
+
+Humans already invented enough ways to turn laptops into space heaters.
+
+---
+
+## 11.2 Tier promotion
+
+```ts
+parity({
+  id:
+    'reports.preserve-core-compliance',
+
+  tiers: {
+    pure: {
+      runs: 1_000,
+    },
+
+    postgres: {
+      promote:
+        'minimal-counterexamples',
+
+      runs: 20,
+    },
+
+    route: {
+      promote:
+        'confirmed-postgres-failures',
+    },
+  },
+});
+```
+
+## 11.3 Risk-weighted generation
+
+RuleReplay should prioritise scenarios containing high-yield characteristics:
+
+* repeated broad types with different stable IDs;
+* mutable labels;
+* old and current versions coexisting;
+* cross-site scope;
+* provider boundaries;
+* read-then-write decisions;
+* retries;
+* direct lifecycle writes;
+* multiple implementations of one projection;
+* external side effects after a database mutation.
+
+## 11.4 Deterministic caching
+
+Cache:
+
+* generated pure worlds;
+* migration templates;
+* compiled TypeScript;
+* schema metadata;
+* stable observations;
+* known-successful low-risk worlds.
+
+Invalidate caches based on:
+
+* law source;
+* authority source;
+* schema hash;
+* migration hash;
+* configuration;
+* package version.
+
+## 11.5 Database templates
+
+PostgreSQL integration should support creating a migrated template database once and cloning it for individual runs.
+
+This drastically reduces setup cost while preserving isolation.
+
+## 11.6 Parallelism with explicit safety
+
+Pure laws may run heavily in parallel.
+
+PostgreSQL and browser tiers should use controlled worker pools.
+
+```ts
+performance: {
+  pureWorkers: 'auto',
+  postgresWorkers: 4,
+  browserWorkers: 2,
+}
+```
+
+## 11.7 Shrink before promotion
+
+A failing 40-record world should not be sent into a browser.
+
+Shrink it to:
+
+```text
+2 requirements
+1 document
+1 missing identity
+```
+
+Then confirm it.
+
+---
+
+# 12. Failure receipts
+
+The receipt is one of RuleReplay’s most important product outputs.
+
+## Human-readable finding
+
+```text
+RULEREPLAY-0042
+
+Law:
+Reports preserve exact requirement compliance.
+
+Tier:
+Real PostgreSQL
+
+Minimal world:
+- OTHER:custom-01 required
+- OTHER:custom-02 required
+- Evidence approved for custom-02
+- No evidence for custom-01
+
+Core:
+- Status: RED
+- Missing: OTHER:custom-01
+
+Reports:
+- Status: GREEN
+- Missing: none
+
+Likely divergence:
+Document metadata is preserved by PostgreSQL but
+discarded during report projection.
+
+Seed:
+20260725
+
+Path:
+0:0
+
+Replay:
+npx rulereplay replay RULEREPLAY-0042
+```
+
+## Machine-readable receipt
+
+```json
+{
+  "id": "RULEREPLAY-0042",
+  "lawId": "reports.preserve-core-compliance",
+  "tier": "postgres",
+  "seed": 20260725,
+  "path": "0:0",
+  "shrinkCount": 1,
+  "world": {
+    "requirements": [
+      {
+        "key": "OTHER:custom-01",
+        "required": true
+      },
+      {
+        "key": "OTHER:custom-02",
+        "required": true
+      }
+    ],
+    "approvedEvidence": [
+      "OTHER:custom-02"
+    ]
+  },
+  "observations": {
+    "core": {
+      "status": "RED",
+      "missing": [
+        "OTHER:custom-01"
+      ]
+    },
+    "reports": {
+      "status": "GREEN",
+      "missing": []
+    }
+  }
+}
+```
+
+## Receipt directory
+
+```text
+.rulereplay/
+  findings/
+    RULEREPLAY-0042/
+      finding.md
+      receipt.json
+      world.json
+      observations.json
+      history.json
+      replay.sh
+```
+
+---
+
+# 13. LLM and coding-agent support
+
+RuleReplay should be unusually well suited to autonomous repair workflows.
+
+A coding agent should not need to ingest the full application to understand one failure.
+
+## Repair packet
+
+```text
+.rulereplay/findings/RULEREPLAY-0042/
+  finding.md
+  receipt.json
+  relevant-symbols.json
+  transaction-map.json
+  healthy-boundaries.md
+  repair-context.md
+  replay.sh
+```
+
+## Example repair context
+
+```text
+Violated law:
+Open remediation remains supplier-actionable.
+
+Canonical state:
+remediation.status = OPEN
+remediation.requirementId = primary-liability
+
+Observed:
+supplier next action = wait_for_review
+hasOpenRemediation = false
+
+Healthy boundaries:
+✓ Database selector retains requirementId
+✓ Portal snapshot retains requirementId
+✓ Exact matcher prefers requirementId
+
+Likely loss boundary:
+visible-remediation adapter reconstructs the reference
+without requirementId
+
+Suggested repair:
+Preserve requirementId through the adapter.
+
+Do not:
+- broaden matching by requirement type
+- attach ambiguous legacy records to siblings
+- modify historical remediation ownership
+
+Replay:
+npx rulereplay replay RULEREPLAY-0029
+```
+
+## Agent workflow
+
+```bash
+npx rulereplay investigate \
+  RULEREPLAY-0029 \
+  --agent codex
+```
+
+The agent receives:
+
+* minimal context;
+* precise reproduction;
+* relevant symbols;
+* product law;
+* prohibited broad fixes;
+* acceptance criteria.
+
+This reduces repair scope and accidental regressions.
+
+---
+
+# 14. Package architecture
+
+RuleReplay should be a monorepo with optional packages.
+
+```text
+packages/
+  core/
+  vitest/
+  cli/
+  next/
+  postgres/
+  mysql/
+  xstate/
+  playwright/
+  agent/
+```
+
+## `@rulereplay/core`
+
+Contains:
+
+* laws;
+* worlds;
+* transformations;
+* observations;
+* relations;
+* execution lifecycle;
+* receipt model;
+* replay metadata;
+* tier abstraction.
+
+No dependency on Next.js, PostgreSQL, MySQL, XState, or Playwright.
+
+## `@rulereplay/vitest`
+
+Contains:
+
+* law registration;
+* reporter;
+* filtering;
+* CI integration;
+* IDE-compatible test names;
+* receipt attachments.
+
+## `@rulereplay/cli`
+
+Contains:
+
+```bash
+rulereplay run
+rulereplay list
+rulereplay replay
+rulereplay inspect
+rulereplay docs
+rulereplay verify
+rulereplay investigate
+```
+
+## `@rulereplay/next`
+
+Contains:
+
+* App Router handler invocation;
+* dynamic params;
+* request construction;
+* cookies and headers;
+* JSON and multipart bodies;
+* response observations;
+* later server-action support.
+
+## `@rulereplay/postgres`
+
+Contains:
+
+* disposable database lifecycle;
+* migration verification;
+* database templates;
+* seed and observation hooks;
+* transaction probes;
+* advisory-lock helpers;
+* concurrency barriers;
+* post-failure inspection.
+
+It should not be tied exclusively to Prisma, though Prisma should be the first polished adapter.
+
+## `@rulereplay/mysql`
+
+Contains:
+
+* disposable database lifecycle;
+* authoritative migration and checksum proof;
+* InnoDB storage-engine proof;
+* seed and observation hooks;
+* transaction probes with explicit post-commit behaviour;
+* connection-scoped advisory-lock helpers;
+* concurrency barriers;
+* bounded post-failure inspection.
+
+It is a separate optional adapter. It should share RuleReplay tier contracts,
+not erase PostgreSQL and MySQL semantics behind a generic database API.
+
+## `@rulereplay/xstate`
+
+Contains:
+
+* XState v5 machine ingestion;
+* bounded path generation;
+* model execution;
+* transition and guard coverage;
+* model/runtime parity;
+* action-to-runtime mapping.
+
+## `@rulereplay/playwright`
+
+Contains:
+
+* browser authorities;
+* visible-state observations;
+* screenshots;
+* browser receipt replay;
+* generated-world fixture integration.
+
+## `@rulereplay/agent`
+
+Contains:
+
+* repair packets;
+* relevant-symbol extraction;
+* transaction maps;
+* redaction;
+* Codex-oriented context;
+* patch verification.
+
+---
+
+# 15. Configuration
+
+```ts
+import {
+  defineConfig,
+} from '@rulereplay/core';
+
+export default defineConfig({
+  receiptsDirectory:
+    '.rulereplay/findings',
+
+  failClosed:
+    true,
+
+  runs: {
+    pure: 1_000,
+    postgres: 40,
+    route: 20,
+    browser: 5,
+  },
+
+  performance: {
+    pureWorkers:
+      'auto',
+
+    postgresWorkers:
+      4,
+
+    browserWorkers:
+      2,
+
+    cache:
+      true,
+  },
+
+  postgres: {
+    disposable:
+      true,
+
+    requireAllMigrations:
+      true,
+
+    useTemplateDatabase:
+      true,
+  },
+
+  redact: [
+    'world.users.*.email',
+    'world.tokens.*',
+    'observations.providerPayload',
+  ],
+});
+```
+
+---
+
+# 16. CLI experience
+
+```bash
+# Run every law
+npx rulereplay run
+
+# Run a single law
+npx rulereplay run reports.preserve-core-compliance
+
+# Run one tier
+npx rulereplay run --tier postgres
+
+# Filter by tag
+npx rulereplay run --tag critical
+
+# List laws
+npx rulereplay list
+
+# Inspect law coverage
+npx rulereplay inspect reports.preserve-core-compliance
+
+# Replay a finding
+npx rulereplay replay RULEREPLAY-0042
+
+# Generate documentation
+npx rulereplay docs
+
+# Verify fail-closed mappings
+npx rulereplay verify
+
+# Generate an agent repair packet
+npx rulereplay investigate RULEREPLAY-0042 --agent codex
+```
+
+## Output
+
+```text
+RuleReplay
+
+✓ 84 invariants
+✓ 31 metamorphic laws
+✓ 22 parity laws
+✓ 14 atomic laws
+✓ 9 race laws
+
+Pure                  1,842 passed
+PostgreSQL              164 passed
+Next.js route            48 passed
+Browser                   9 passed
+
+Duration: 18.4s
+Cache hit rate: 81%
+
+No uncovered critical laws.
+No unreplayed findings.
+```
+
+---
+
+# 17. Stability and robustness
+
+## Deterministic runs
+
+Every generated run must retain:
+
+* seed;
+* path;
+* shrink history;
+* tier;
+* environment metadata;
+* package version;
+* schema hash;
+* migration hash.
+
+## Clean database proof
+
+RuleReplay should reject an authoritative PostgreSQL run against a stale schema.
+
+```text
+Repository migrations: 61
+Database migrations: 58
+
+Result:
+PostgreSQL tier refused.
+```
+
+## Safe teardown
+
+Disposable databases must be:
+
+* uniquely named;
+* isolated;
+* reliably removed;
+* discoverable if abandoned;
+* recoverable by a cleanup command.
+
+```bash
+npx rulereplay clean
+```
+
+## Redaction
+
+Receipts must never casually persist:
+
+* tokens;
+* passwords;
+* private documents;
+* email bodies;
+* personal identifiers;
+* provider credentials.
+
+Redaction is configurable and enabled by default for common sensitive fields.
+
+## Versioned receipt format
+
+The receipt schema should be versioned so older findings remain replayable after RuleReplay upgrades.
+
+---
+
+# 18. Flexibility
+
+RuleReplay should provide excellent defaults without restricting advanced users.
+
+## Custom generators
+
+```ts
+given:
+  fc.record({
+    required:
+      fc.boolean(),
+
+    type:
+      fc.constantFrom(
+        'OTHER',
+        'INSURANCE_POLICY',
+      ),
+  });
+```
+
+## Custom transformations
+
+```ts
+const renameWithoutChangingIdentity =
+  transform(
+    'rename without changing identity',
+
+    world => ({
+      ...world,
+
+      requirement: {
+        ...world.requirement,
+        label:
+          `${world.requirement.label} updated`,
+      },
+    }),
+  );
+```
+
+## Custom relations
+
+```ts
+const neverBroadensScope =
+  relation(
+    'never broadens scope',
+
+    ({ before, after }) => {
+      expect(after.scope)
+        .toBeSubsetOf(
+          before.authorisedScope,
+        );
+    },
+  );
+```
+
+## Custom tiers
+
+```ts
+const queueTier =
+  defineTier({
+    name:
+      'queue',
+
+    execute:
+      runAgainstQueueWorker,
+
+    observe:
+      loadQueueTruth,
+  });
+```
+
+## Custom authorities
+
+```ts
+const billingLedger =
+  authority({
+    name:
+      'billing-ledger',
+
+    run:
+      calculateLedgerState,
+  });
+```
+
+---
+
+# 19. XState relationship
+
+RuleReplay must not require XState.
+
+XState is an optional source of structured journeys.
+
+Without XState:
+
+```ts
+given:
+  generatedRemediationWorld();
+```
+
+With XState:
+
+```ts
+given:
+  fromMachine(
+    remediationMachine,
+    {
+      maxSteps: 8,
+    },
+  );
+```
+
+XState contributes:
+
+* local states;
+* legal events;
+* guards;
+* paths;
+* transition coverage.
+
+RuleReplay contributes:
+
+* multi-authority parity;
+* real database proof;
+* metamorphic transformations;
+* route equivalence;
+* fault injection;
+* atomicity;
+* concurrency;
+* repair receipts.
+
+> **XState maps the journey. RuleReplay protects the meaning.**
+
+---
+
+# 20. Public positioning
+
+## Primary headline
+
+> **Test the laws your whole application must obey.**
+
+## Supporting copy
+
+> Define what must agree, what must remain unchanged, what must commit together, and how concurrent actions must converge. RuleReplay generates the cases, runs the real system, and shrinks disagreements into replayable proofs.
+
+## Technical description
+
+> RuleReplay is a TypeScript framework for property-based, metamorphic, differential, transactional, and concurrency assurance across application surfaces.
+
+## XState positioning
+
+> Use RuleReplay alone, or connect XState to prove that routes, databases, reports, audit logs, notifications, and interfaces preserve the meaning of your workflow model.
+
+---
+
+# 21. Competitive position
+
+RuleReplay does not replace:
+
+* fast-check;
+* XState;
+* Vitest;
+* Playwright;
+* Pact;
+* deterministic simulation platforms;
+* formal verification tools.
+
+It composes the value of those techniques around application-level behavioural laws.
+
+## fast-check
+
+Provides generation and shrinking.
+
+RuleReplay provides:
+
+* law semantics;
+* multiple authorities;
+* tiers;
+* receipts;
+* diagnostics;
+* framework integrations.
+
+## XState
+
+Provides workflow modelling.
+
+RuleReplay proves the surrounding system conforms to the workflow meaning.
+
+## Vitest
+
+Provides the test runner.
+
+RuleReplay registers laws inside it.
+
+## Playwright
+
+Provides browser execution.
+
+RuleReplay reuses the same law and generated world at the browser tier.
+
+## Contract testing
+
+Tests message compatibility.
+
+RuleReplay tests semantic agreement across the operation that produced the message.
+
+---
+
+# 22. Product roadmap
+
+## Phase 1: Core discovery product
+
+Packages:
+
+```text
+@rulereplay/core
+@rulereplay/vitest
+@rulereplay/cli
+```
+
+Features:
+
+* `invariant`;
+* `metamorph`;
+* `parity`;
+* fast-check integration;
+* observations;
+* semantic diffs;
+* shrinking;
+* receipts;
+* replay;
+* Vitest integration.
+
+Target:
+
+```text
+5,000–9,000 production lines
+```
+
+## Phase 2: Real SaaS integration
+
+Packages:
+
+```text
+@rulereplay/next
+@rulereplay/postgres
+@rulereplay/mysql
+```
+
+Features:
+
+* Next.js App Router execution;
+* disposable PostgreSQL and MySQL databases;
+* migration validation;
+* database templates;
+* MySQL InnoDB and migration-checksum proof;
+* seed and observation lifecycle;
+* real route parity.
+
+Cumulative target:
+
+```text
+12,000–20,000 production lines
+```
+
+## Phase 3: Workflow assurance
+
+Package:
+
+```text
+@rulereplay/xstate
+```
+
+Features:
+
+* XState v5 path ingestion;
+* model/runtime parity;
+* transition coverage;
+* guard coverage;
+* runtime action mapping.
+
+Add experimental:
+
+```ts
+atomic()
+race()
+```
+
+Cumulative target:
+
+```text
+22,000–38,000 production lines
+```
+
+## Phase 4: Reliability platform
+
+Features:
+
+* production-safe probes;
+* named failpoints;
+* deterministic concurrency barriers;
+* provider-boundary contracts;
+* richer database observation;
+* fencing-token checks.
+
+## Phase 5: Agent and browser layer
+
+Packages:
+
+```text
+@rulereplay/playwright
+@rulereplay/agent
+```
+
+Features:
+
+* browser authorities;
+* visible-state parity;
+* screenshots;
+* Codex repair packets;
+* symbol reduction;
+* mutation assurance.
+
+Full mature target:
+
+```text
+40,000–65,000 production lines
+```
+
+---
+
+# 23. Success metrics
+
+## Adoption
+
+* Time from installation to first passing law.
+* Time from installation to first useful finding.
+* Percentage of users who add a second law.
+* Number of laws per active project.
+
+## Performance
+
+* Pure laws completed per second.
+* Median PostgreSQL and MySQL setup time.
+* Cache hit rate.
+* Counterexample shrink time.
+* CI duration added per critical law.
+
+## Finding quality
+
+* Percentage of failures reproducible from receipts.
+* Percentage confirmed as genuine product defects.
+* Median minimal-world size.
+* Percentage repaired without expanding context beyond the repair packet.
+* False-positive rate.
+
+## Developer experience
+
+* TypeScript error clarity.
+* API surface size.
+* Documentation completion rate.
+* Percentage of users retaining default configuration.
+* Support requests per integration.
+
+## Reliability
+
+* Receipt replay success across RuleReplay versions.
+* Database cleanup success.
+* Deterministic concurrency replay success.
+* Adapter compatibility across supported versions.
+
+---
+
+# 24. Non-goals
+
+RuleReplay is not:
+
+* an automatic proof that an application is correct;
+* a replacement for product requirements;
+* a replacement for unit tests;
+* a replacement for XState;
+* a replacement for Playwright;
+* a complete formal verification system;
+* an exactly-once delivery guarantee;
+* a magical code scanner that infers every business truth;
+* a reason to eliminate human judgement.
+
+RuleReplay can discover contradictions automatically.
+
+It cannot determine every intended rule from code that may itself be wrong.
+
+The strongest use of RuleReplay combines:
+
+```text
+A small set of explicit product laws
++ generated worlds
++ independent authorities
++ realistic execution tiers
+```
+
+---
+
+# 25. Example complete suite
+
+```ts
+import {
+  atomic,
+  invariant,
+  metamorph,
+  parity,
+  race,
+  agree,
+  unchanged,
+  allOrNothing,
+  oneWinner,
+} from '@rulereplay/core';
+
+export const supplierAssurance = [
+  invariant({
+    id:
+      'compliance.missing-required-work-is-never-green',
+
+    given:
+      generatedComplianceWorld(),
+
+    run:
+      evaluateCompliance,
+
+    must:
+      noFalseGreen(),
+  }),
+
+  metamorph({
+    id:
+      'template.requirement-order-is-a-semantic-no-op',
+
+    given:
+      repeatedRequirementTemplate(),
+
+    change:
+      reverseRequirementOrder,
+
+    run:
+      calculateTemplateTransition,
+
+    observe:
+      supplierFacingDelta,
+
+    must:
+      unchanged(),
+  }),
+
+  parity({
+    id:
+      'reports.preserve-core-compliance',
+
+    given:
+      supplierWithRepeatedRequirements(),
+
+    authorities: {
+      core:
+        calculateCoreCompliance,
+
+      reports:
+        calculateReportCompliance,
+
+      detail:
+        calculateSupplierDetailCompliance,
+    },
+
+    observe:
+      complianceTruth,
+
+    must:
+      agree(),
+  }),
+
+  atomic({
+    id:
+      'submission.commits-with-current-compliance',
+
+    given:
+      oldRequestWithNewerTemplate(),
+
+    act:
+      submitSupplierRequest,
+
+    failAt:
+      submissionFailpoints,
+
+    observe:
+      submissionTruth,
+
+    must:
+      allOrNothing({
+        effects:
+          submissionEffects,
+      }),
+  }),
+
+  race({
+    id:
+      'reminders.one-occurrence-per-cooldown',
+
+    given:
+      supplierWithCorrectionDue(),
+
+    contenders: {
+      count: 8,
+
+      act:
+        sendCorrectionReminder,
+    },
+
+    observe:
+      reminderTruth,
+
+    must:
+      oneWinner({
+        loserStatus: 429,
+        providerCalls: 1,
+      }),
+  }),
+];
+```
+
+---
+
+# 26. Final product statement
+
+RuleReplay is for software whose correctness cannot be understood from one function, one database row, one state machine, or one test suite.
+
+It is for systems where:
+
+* identity matters;
+* history matters;
+* timing matters;
+* retries matter;
+* transaction boundaries matter;
+* several surfaces claim to represent the same truth;
+* external providers prevent perfect atomicity;
+* application complexity exceeds what one developer or one coding agent can reliably hold in context.
+
+RuleReplay gives developers a concise language for saying:
+
+```text
+These things must agree.
+
+This change must preserve meaning.
+
+This truth must never be violated.
+
+These effects must commit together.
+
+These callers must converge.
+```
+
+Then it generates the cases, runs the real application, and proves whether those statements remain true.
+
+> **Define the law. Run the system. Find the contradiction.**

@@ -1,0 +1,63 @@
+{
+  "name": "rulereplay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Executable laws for applications that must agree",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "benchmark": "npm run build && node scripts/benchmark.mjs",
+    "benchmark:ci": "npm run build && node scripts/benchmark.mjs --enforce --require-postgres --require-mysql",
+    "build": "tsc -b",
+    "postbuild": "node scripts/postbuild.mjs",
+    "changeset": "changeset",
+    "clean": "tsc -b --clean",
+    "composer:release:audit": "node scripts/composer-release.mjs audit",
+    "composer:release:prepare": "node scripts/composer-release.mjs prepare",
+    "composer:release:publish": "node scripts/composer-release.mjs publish",
+    "release:audit": "npm run build && node scripts/release.mjs audit && npm run composer:release:audit",
+    "release:ci": "node scripts/release.mjs dry-run --directory .local/release && node scripts/release.mjs publish --directory .local/release",
+    "release:dry-run": "npm run build && node scripts/release.mjs dry-run",
+    "release:prepare": "npm run build && node scripts/release.mjs prepare",
+    "release:publish": "node scripts/release.mjs publish",
+    "test": "vitest run && npm run test:php && npm run test:protocol && npm run test:docs",
+    "test:consumers": "npm run build && node scripts/verify-consumers.mjs",
+    "test:php": "node scripts/verify-php.mjs",
+    "test:docs": "npm --prefix website ci --ignore-scripts --no-audit --no-fund && npm --prefix website run typecheck && npm --prefix website run lint && npm --prefix website test",
+    "test:conformance": "npx tsc -b packages/protocol --pretty false && node scripts/protocol-conformance.mjs",
+    "test:fuzz": "npx tsc -b packages/protocol --pretty false && node scripts/protocol-fuzz.mjs",
+    "test:protocol": "npm run test:conformance && npm run test:fuzz -- --seed 20260728 --runs 1000",
+    "test:watch": "vitest",
+    "typecheck": "tsc -b --pretty false && tsc -p examples/supplier-assurance/tsconfig.json --pretty false",
+    "docs:build": "npm --prefix website run build",
+    "docs:dev": "npm --prefix website run dev",
+    "docs:lint": "npm --prefix website run lint",
+    "docs:test": "npm --prefix website test",
+    "docs:typecheck": "npm --prefix website run typecheck",
+    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts",
+    "verify:compatibility": "node scripts/verify-compatibility.mjs",
+    "verify:release": "node scripts/release.mjs audit && npm run composer:release:audit",
+    "verify:trace": "node scripts/verify-brief-traceability.mjs --strict",
+    "verify": "npm run typecheck && npm test && npm run build && npm run verify:compatibility && npm run verify:release && npm run verify:trace"
+  },
+  "devDependencies": {
+    "@changesets/cli": "2.31.1",
+    "@types/node": "^24.1.0",
+    "@types/pg": "^8.15.5",
+    "@xstate/graph": "^3.0.4",
+    "fast-check": "^4.9.0",
+    "fast-glob": "^3.3.3",
+    "jiti": "^2.5.1",
+    "pg": "^8.22.0",
+    "playwright": "^1.62.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10",
+    "xstate": "^5.20.2"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "license": "MIT"
+}

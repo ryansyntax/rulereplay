@@ -1,0 +1,156 @@
+{
+  "protocol": "rulereplay-worker",
+  "version": 1,
+  "validHandshakes": [
+    {
+      "name": "PHP worker",
+      "value": {
+        "protocol": "rulereplay-worker",
+        "version": 1,
+        "runtime": {
+          "language": "php",
+          "version": "8.5.0"
+        },
+        "capabilities": [
+          "manifest",
+          "invoke",
+          "probe.hit",
+          "race.checkpoint",
+          "shutdown"
+        ]
+      }
+    }
+  ],
+  "invalidHandshakes": [
+    {
+      "name": "duplicate capabilities",
+      "value": {
+        "protocol": "rulereplay-worker",
+        "version": 1,
+        "runtime": {
+          "language": "php",
+          "version": "8.5.0"
+        },
+        "capabilities": [
+          "manifest",
+          "manifest"
+        ]
+      }
+    },
+    {
+      "name": "unknown runtime field",
+      "value": {
+        "protocol": "rulereplay-worker",
+        "version": 1,
+        "runtime": {
+          "language": "php",
+          "version": "8.5.0",
+          "unversioned": true
+        },
+        "capabilities": [
+          "manifest"
+        ]
+      }
+    }
+  ],
+  "validManifests": [
+    {
+      "name": "minimal invariant project",
+      "value": {
+        "protocolVersion": 1,
+        "project": "conformance-project",
+        "runtime": {
+          "language": "php",
+          "version": "8.5.0"
+        },
+        "fingerprint": "sha256:conformance",
+        "laws": [
+          {
+            "protocolVersion": 1,
+            "kind": "invariant",
+            "id": "links.code-is-public",
+            "given": {
+              "type": "string",
+              "minLength": 7,
+              "maxLength": 7,
+              "alphabet": "abc123_-"
+            },
+            "callbacks": {
+              "run": "run",
+              "must": "must"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "invalidManifests": [
+    {
+      "name": "unknown generator field",
+      "value": {
+        "protocolVersion": 1,
+        "project": "conformance-project",
+        "runtime": {
+          "language": "php",
+          "version": "8.5.0"
+        },
+        "fingerprint": "sha256:conformance",
+        "laws": [
+          {
+            "protocolVersion": 1,
+            "kind": "invariant",
+            "id": "links.code-is-public",
+            "given": {
+              "type": "string",
+              "minLength": 7,
+              "maxLength": 7,
+              "unversioned": true
+            },
+            "callbacks": {
+              "run": "run",
+              "must": "must"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "duplicate law ids",
+      "value": {
+        "protocolVersion": 1,
+        "project": "conformance-project",
+        "runtime": {
+          "language": "php",
+          "version": "8.5.0"
+        },
+        "fingerprint": "sha256:conformance",
+        "laws": [
+          {
+            "protocolVersion": 1,
+            "kind": "invariant",
+            "id": "links.code-is-public",
+            "given": {
+              "type": "boolean"
+            },
+            "callbacks": {
+              "run": "run",
+              "must": "must"
+            }
+          },
+          {
+            "protocolVersion": 1,
+            "kind": "invariant",
+            "id": "links.code-is-public",
+            "given": {
+              "type": "boolean"
+            },
+            "callbacks": {
+              "run": "run",
+              "must": "must"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

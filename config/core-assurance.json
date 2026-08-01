@@ -1,0 +1,311 @@
+{
+  "version": 1,
+  "methods": [
+    "invariant",
+    "metamorphic",
+    "parity",
+    "atomicity",
+    "race"
+  ],
+  "workflows": [
+    {
+      "id": "author-and-run-laws",
+      "name": "Author and run behavioural laws",
+      "promise": "An application team can express each public law kind and execute it with deterministic, isolated lifecycle semantics.",
+      "boundaries": [
+        "law registration",
+        "generated execution",
+        "tier lifecycle",
+        "PHP worker bridge"
+      ],
+      "traceability": [
+        "LAW-01",
+        "LAW-03",
+        "PACKAGE-01",
+        "PHP-01"
+      ],
+      "evidence": {
+        "invariant": {
+          "testFile": "packages/core/test/core.test.ts",
+          "testName": "executes all five public law primitives",
+          "boundary": "All five public constructors execute through the same core runner.",
+          "replay": "Fixed seed 42 makes the generated invariant case repeatable."
+        },
+        "metamorphic": {
+          "testFile": "packages/core/test/core.test.ts",
+          "testName": "records named composed transformations on failure",
+          "boundary": "Composed transformations cross from authoring into receipt evidence.",
+          "replay": "The failure receipt retains the ordered transformation names."
+        },
+        "parity": {
+          "testFile": "packages/core/test/core.test.ts",
+          "testName": "isolates each parity authority from mutations made by its peers",
+          "boundary": "Independent authorities receive independent clones of the generated world.",
+          "replay": "The fixed generated world exposes peer mutation if isolation regresses."
+        },
+        "atomicity": {
+          "testFile": "packages/core/test/core.test.ts",
+          "testName": "cleans up a tier when setup fails after acquiring resources",
+          "boundary": "Tier setup and teardown behave as one lifecycle even when acquisition fails.",
+          "replay": "A deterministic setup failure proves cleanup ordering."
+        },
+        "race": {
+          "testFile": "packages/php/test/php.test.ts",
+          "testName": "admits concurrent race cases without cross-slot queue deadlocks",
+          "boundary": "Concurrent core cases cross persistent PHP worker slots without queue deadlock.",
+          "replay": "Seeds 11 through 14 repeat the bounded concurrent worker cases."
+        }
+      }
+    },
+    {
+      "id": "promote-minimal-counterexamples",
+      "name": "Promote minimal counterexamples",
+      "promise": "A cheap generated contradiction is shrunk first and only its minimal world crosses into realistic tiers.",
+      "boundaries": [
+        "fast-check shrinker",
+        "promotion policy",
+        "Next.js route handler",
+        "real browser and HTTP server"
+      ],
+      "traceability": [
+        "PERF-01",
+        "PERF-04",
+        "TIER-04",
+        "TIER-06"
+      ],
+      "evidence": {
+        "invariant": {
+          "testFile": "packages/core/test/core.test.ts",
+          "testName": "promotes only a minimal counterexample into a realistic tier",
+          "boundary": "The promotion runner receives the shrunk world rather than the original failure.",
+          "replay": "Seed 99 deterministically shrinks the positive integer contradiction to 1."
+        },
+        "metamorphic": {
+          "testFile": "packages/core/test/promotion.test.ts",
+          "testName": "enforces minimal-counterexample, confirmed-postgres, always, and never policies",
+          "boundary": "Changing promotion policy changes only the intended tier execution set.",
+          "replay": "Seed 99 fixes the same minimal world across every promoted tier."
+        },
+        "parity": {
+          "testFile": "packages/next/test/next.test.ts",
+          "testName": "promotes the minimal pure contradiction through a real route handler",
+          "boundary": "The pure observation and a called Next.js route handler receive the same minimal world.",
+          "replay": "Seed 99 produces world 1 in both pure and route receipts."
+        },
+        "atomicity": {
+          "testFile": "packages/playwright/test/playwright.test.ts",
+          "testName": "still stops tracing and closes the browser context when artifact writing fails",
+          "boundary": "A promoted browser case releases tracing and context resources as one cleanup unit.",
+          "replay": "A deterministic blocked artifact path injects the cleanup failure."
+        },
+        "race": {
+          "testFile": "packages/core/test/promotion.test.ts",
+          "testName": "uses independent bounded worker pools and returns deterministic law-major results",
+          "boundary": "Concurrent per-tier promotion pools preserve bounds and deterministic result ordering.",
+          "replay": "Seed 7 and fixed pool limits reproduce the same law-major ordering."
+        }
+      }
+    },
+    {
+      "id": "compare-independent-authorities",
+      "name": "Compare independent authorities",
+      "promise": "Independent representations of one product truth are observed canonically and disagreements fail with retained evidence.",
+      "boundaries": [
+        "authority identity",
+        "world cloning",
+        "XState model",
+        "independent runtime"
+      ],
+      "traceability": [
+        "LAW-04",
+        "OBS-01",
+        "OBS-02",
+        "TIER-02"
+      ],
+      "evidence": {
+        "invariant": {
+          "testFile": "packages/core/test/core.test.ts",
+          "testName": "rejects vague parity authority names and duplicate law ids",
+          "boundary": "Ambiguous authority identity fails before an apparent parity proof can run.",
+          "replay": "Static invalid definitions reproduce the same typed configuration failure."
+        },
+        "metamorphic": {
+          "testFile": "packages/core/test/core.test.ts",
+          "testName": "canonicalises semantic truth without incidental fields",
+          "boundary": "Ordering and incidental metadata changes are removed before semantic comparison.",
+          "replay": "The fixed observation always canonicalises to the same stable shape."
+        },
+        "parity": {
+          "testFile": "packages/xstate/test/xstate.test.ts",
+          "testName": "maps model events to an independent runtime authority",
+          "boundary": "A generated XState model path is compared with a separately implemented runtime.",
+          "replay": "Seed 4 and the bounded done path reproduce both final observations."
+        },
+        "atomicity": {
+          "testFile": "packages/core/test/core.test.ts",
+          "testName": "settles every parity authority before tier cleanup and preserves completed observations",
+          "boundary": "Authority settlement and tier cleanup do not discard partial contradiction evidence.",
+          "replay": "Fixed authority outcomes reproduce the same retained observation set."
+        },
+        "race": {
+          "testFile": "packages/playwright/test/playwright.test.ts",
+          "testName": "keeps failure metadata isolated across concurrent laws sharing one tier",
+          "boundary": "Concurrent browser-backed laws retain only their own authority artifacts and metadata.",
+          "replay": "Seed 13 and concurrency 2 reproduce the isolation case."
+        }
+      }
+    },
+    {
+      "id": "prove-atomic-transitions",
+      "name": "Prove atomic transitions",
+      "promise": "Every declared failure boundary either rolls all observed effects back or follows an explicit post-commit policy.",
+      "boundaries": [
+        "failpoint probe",
+        "transaction",
+        "durable effects",
+        "PHP callback bridge",
+        "live PostgreSQL",
+        "live MySQL"
+      ],
+      "traceability": [
+        "LAW-02",
+        "PG-03",
+        "MYSQL-03",
+        "PHP-01",
+        "TIER-03"
+      ],
+      "evidence": {
+        "invariant": {
+          "testFile": "packages/core/test/core.test.ts",
+          "testName": "rejects an operation that swallows its injected failpoint",
+          "boundary": "Every configured failure boundary must be reached and reported as failure.",
+          "replay": "A fixed swallowed probe reproduces the fail-closed assertion."
+        },
+        "metamorphic": {
+          "testFile": "packages/core/test/core.test.ts",
+          "testName": "requires an explicit policy for a post-commit failure",
+          "boundary": "Moving failure from pre-commit to post-commit changes the permitted outcome only by explicit policy.",
+          "replay": "The fixed post-commit attempt reproduces the committed-on-failure state."
+        },
+        "parity": {
+          "testFile": "packages/php/test/php.test.ts",
+          "testName": "proves the PHP URL-shortener atomic example rolls back both effects",
+          "boundary": "Initial, successful, and injected-failure observations cross the PHP worker bridge and agree with the stated transaction promise.",
+          "replay": "Seed 73 materialises the same generated link world and failpoint."
+        },
+        "atomicity": {
+          "testFile": "packages/mysql/test/live.test.ts",
+          "testName": "rolls back every injected transition boundary in a live InnoDB transaction",
+          "boundary": "Request, audit, and outbox rows execute in a real serializable MySQL InnoDB transaction.",
+          "replay": "Seed 7 replays both named failpoints against a fresh disposable MySQL database."
+        },
+        "race": {
+          "testFile": "packages/postgres/test/live.test.ts",
+          "testName": "admits exactly one winner under overlapping live database claims",
+          "boundary": "Two live PostgreSQL clients overlap at a barrier and converge on one unique row.",
+          "replay": "Seed 8 and a two-party barrier repeat the bounded claim collision."
+        }
+      }
+    },
+    {
+      "id": "reproduce-business-races",
+      "name": "Reproduce business races",
+      "promise": "A named business-level interleaving is bounded, persisted, and replayed with the same contender outcomes.",
+      "boundaries": [
+        "contender checkpoint",
+        "deterministic scheduler",
+        "winner classification",
+        "live database uniqueness"
+      ],
+      "traceability": [
+        "RELIABILITY-03",
+        "LAW-02",
+        "PG-03"
+      ],
+      "evidence": {
+        "invariant": {
+          "testFile": "packages/core/test/race-schedule.test.ts",
+          "testName": "fails closed when a contender completes before a scheduled checkpoint",
+          "boundary": "Every promised checkpoint must occur before a race can be called evidence.",
+          "replay": "The fixed early completion always violates the named schedule."
+        },
+        "metamorphic": {
+          "testFile": "packages/core/test/race-schedule.test.ts",
+          "testName": "validates schedule definitions before registration",
+          "boundary": "Invalid changes to turns, releases, or contender identities are rejected before execution.",
+          "replay": "Static invalid schedule variants reproduce typed configuration failures."
+        },
+        "parity": {
+          "testFile": "packages/core/test/race-schedule.test.ts",
+          "testName": "persists the barrier schedule and replays the same contender outcomes",
+          "boundary": "Original execution and receipt replay retain the same normalized schedule and outcomes.",
+          "replay": "The persisted seed, path, turns, releases, and contender evidence drive replay."
+        },
+        "atomicity": {
+          "testFile": "packages/core/test/core.test.ts",
+          "testName": "rejects waiters instead of silently opening a timed-out barrier",
+          "boundary": "A barrier timeout fails every waiting contender rather than releasing a partial schedule.",
+          "replay": "A fixed one-party arrival and bounded timeout reproduce the failure."
+        },
+        "race": {
+          "testFile": "packages/postgres/test/live.test.ts",
+          "testName": "admits exactly one winner under overlapping live database claims",
+          "boundary": "The race abstraction controls two actual database clients at the uniqueness boundary.",
+          "replay": "Seed 8 and the named barrier reproduce one durable winner."
+        }
+      }
+    },
+    {
+      "id": "persist-replay-and-repair",
+      "name": "Persist, replay, and repair a finding",
+      "promise": "A failure becomes a private, versioned, portable receipt that can be replayed exactly and safely handed to repair tooling.",
+      "boundaries": [
+        "redaction",
+        "durable publication",
+        "schema migration",
+        "receipt replay",
+        "repair packet"
+      ],
+      "traceability": [
+        "RECEIPT-01",
+        "RECEIPT-02",
+        "RECEIPT-03",
+        "RECEIPT-04",
+        "AGENT-01",
+        "AGENT-03"
+      ],
+      "evidence": {
+        "invariant": {
+          "testFile": "packages/core/test/core.test.ts",
+          "testName": "fails closed for unknown future and malformed current receipts",
+          "boundary": "Unknown or malformed receipt identity cannot enter replay.",
+          "replay": "Versioned malformed fixtures deterministically reproduce schema rejection."
+        },
+        "metamorphic": {
+          "testFile": "packages/core/test/core.test.ts",
+          "testName": "migrates a v1 fixture without inventing missing shrink history and replays it",
+          "boundary": "Schema migration changes representation without inventing semantic evidence.",
+          "replay": "The committed v1 fixture migrates and replays through the current schema."
+        },
+        "parity": {
+          "testFile": "packages/core/test/core.test.ts",
+          "testName": "persists and replays supported typed worlds without changing their types",
+          "boundary": "Persisted and replayed typed worlds retain equivalent runtime meaning.",
+          "replay": "The receipt seed and typed codec restore the exact counterexample graph."
+        },
+        "atomicity": {
+          "testFile": "packages/core/test/core.test.ts",
+          "testName": "does not publish a finding when durable receipt validation fails",
+          "boundary": "Staging, validation, and final receipt visibility form one publication unit.",
+          "replay": "An unsupported world deterministically fails validation before rename."
+        },
+        "race": {
+          "testFile": "packages/core/test/core.test.ts",
+          "testName": "allocates unique receipt ids under concurrent failures",
+          "boundary": "Concurrent writers reserve unique IDs and publish complete finding directories.",
+          "replay": "Twelve fixed failing laws repeat the concurrent allocation collision."
+        }
+      }
+    }
+  ]
+}

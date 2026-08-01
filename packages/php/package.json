@@ -1,0 +1,30 @@
+{
+  "name": "@rulereplay/php",
+  "version": "0.2.0",
+  "description": "Persistent PHP worker bridge and native PHP law integration for RuleReplay",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@rulereplay/core": "0.2.0",
+    "@rulereplay/protocol": "0.2.0",
+    "fast-check": "^4.9.0"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}

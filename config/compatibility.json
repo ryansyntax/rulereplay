@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "node": {
+    "range": ">=20.11",
+    "tested": [
+      "20.11.1",
+      "22.x",
+      "24.x"
+    ]
+  },
+  "php": {
+    "range": ">=8.2 <8.6",
+    "tested": [
+      "8.2",
+      "8.3",
+      "8.4",
+      "8.5"
+    ]
+  },
+  "adapters": {
+    "typescript": {
+      "range": ">=5.7 <8",
+      "agentParser": "6.0.3",
+      "tested": [
+        "5.7.3",
+        "6.0.3",
+        "7.0.2"
+      ]
+    },
+    "vitest": {
+      "range": ">=3 <5",
+      "tested": [
+        "3.2.7",
+        "4.1.10"
+      ]
+    },
+    "xstate": {
+      "range": "^5.20.2",
+      "tested": [
+        "5.20.2",
+        "5.32.5"
+      ]
+    },
+    "playwright": {
+      "range": ">=1.45 <2",
+      "tested": [
+        "1.45.3",
+        "1.62.0"
+      ]
+    },
+    "mysql2": {
+      "range": "^3.23.2",
+      "tested": [
+        "3.23.2"
+      ]
+    }
+  },
+  "postgresql": {
+    "range": "15–18",
+    "tested": [
+      "15",
+      "16",
+      "17",
+      "18"
+    ]
+  },
+  "mysql": {
+    "range": "8.0 and 8.4 LTS",
+    "tested": [
+      "8.0",
+      "8.4"
+    ]
+  },
+  "consumerStacks": [
+    {
+      "name": "minimum",
+      "node": "20.11.1",
+      "typescript": "5.7.3",
+      "vitest": "3.2.7",
+      "xstate": "5.20.2",
+      "playwright": "1.45.3"
+    },
+    {
+      "name": "bridge",
+      "node": "22.x",
+      "typescript": "6.0.3",
+      "vitest": "4.1.10",
+      "xstate": "5.32.5",
+      "playwright": "1.62.0"
+    },
+    {
+      "name": "current",
+      "node": "24.x",
+      "typescript": "7.0.2",
+      "vitest": "4.1.10",
+      "xstate": "5.32.5",
+      "playwright": "1.62.0"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "rulereplay-consumer-playwright",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node dist/index.js"
+  },
+  "dependencies": {
+    "@rulereplay/core": "__RULEREPLAY_CORE__",
+    "@rulereplay/playwright": "__RULEREPLAY_PLAYWRIGHT__",
+    "playwright": "1.62.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.1.0",
+    "typescript": "7.0.2"
+  }
+}

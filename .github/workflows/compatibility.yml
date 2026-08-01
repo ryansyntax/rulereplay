@@ -1,0 +1,161 @@
+name: Compatibility
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      consumer-matrix: ${{ steps.contract.outputs.consumer-matrix }}
+      mysql-matrix: ${{ steps.contract.outputs.mysql-matrix }}
+      postgres-matrix: ${{ steps.contract.outputs.postgres-matrix }}
+      php-matrix: ${{ steps.contract.outputs.php-matrix }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - id: contract
+        run: node scripts/verify-compatibility.mjs --github-output
+
+  consumers:
+    needs: matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.matrix.outputs.consumer-matrix) }}
+    name: Consumers (${{ matrix.name }})
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Verify packed consumers
+        env:
+          RULEREPLAY_CONSUMER_TYPESCRIPT_VERSION: ${{ matrix.typescript }}
+          RULEREPLAY_CONSUMER_VITEST_VERSION: ${{ matrix.vitest }}
+          RULEREPLAY_CONSUMER_XSTATE_VERSION: ${{ matrix.xstate }}
+          RULEREPLAY_CONSUMER_PLAYWRIGHT_VERSION: ${{ matrix.playwright }}
+        run: npm run test:consumers
+
+  postgres:
+    needs: matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.matrix.outputs.postgres-matrix) }}
+    name: PostgreSQL ${{ matrix.postgresql }}
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgresql }}
+        env:
+          POSTGRES_PASSWORD: rulereplay
+          POSTGRES_USER: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      RULEREPLAY_TEST_DATABASE_URL: postgresql://postgres:rulereplay@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - run: npx vitest run packages/postgres/test
+
+  mysql:
+    needs: matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.matrix.outputs.mysql-matrix) }}
+    name: MySQL ${{ matrix.mysql }}
+    services:
+      mysql:
+        image: mysql:${{ matrix.mysql }}
+        env:
+          MYSQL_ROOT_PASSWORD: rulereplay
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h localhost -prulereplay"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      RULEREPLAY_TEST_MYSQL_URL: mysql://root:rulereplay@127.0.0.1:3306/mysql
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - run: npx vitest run packages/mysql/test
+
+  php:
+    needs: matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.matrix.outputs.php-matrix) }}
+    name: PHP ${{ matrix.php }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - run: npx vitest run packages/php/test
+
+      - run: npm run test:php
+
+      - run: npm run test:conformance
+
+      - run: npm run test:fuzz -- --seed 20260728 --runs 250

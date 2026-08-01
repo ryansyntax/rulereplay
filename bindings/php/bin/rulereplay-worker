@@ -1,0 +1,52 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use RuleReplay\Project;
+use RuleReplay\Protocol\Worker;
+
+$autoloadCandidates = array_values(array_filter([
+    $GLOBALS['_composer_autoload_path'] ?? null,
+    __DIR__ . '/../vendor/autoload.php',
+    __DIR__ . '/../autoload.php',
+]));
+$autoloaded = false;
+foreach ($autoloadCandidates as $autoload) {
+    if (is_string($autoload) && is_file($autoload)) {
+        require_once $autoload;
+        $autoloaded = true;
+
+        break;
+    }
+}
+if (!$autoloaded) {
+    fwrite(STDERR, "Unable to locate the RuleReplay PHP autoloader.\n");
+    exit(2);
+}
+
+ini_set('display_errors', 'stderr');
+error_reporting(E_ALL);
+
+$options = getopt('', ['project:']);
+$projectPath = $options['project'] ?? null;
+if (!is_string($projectPath) || trim($projectPath) === '') {
+    fwrite(
+        STDERR,
+        "Usage: rulereplay-worker --project /absolute/path/to/rulereplay.php\n",
+    );
+    exit(2);
+}
+
+try {
+    $project = Project::load($projectPath);
+    exit((new Worker($project))->run());
+} catch (Throwable $error) {
+    fwrite(
+        STDERR,
+        'RuleReplay PHP worker failed to start: ' .
+        $error->getMessage() .
+        PHP_EOL,
+    );
+    exit(2);
+}
