@@ -1,4 +1,5 @@
 import {
+  chmod,
   mkdtemp,
   readdir,
   rm,
@@ -191,6 +192,12 @@ for (const directory of exampleDirectories) {
 const composerConsumer = await mkdtemp(
   join(tmpdir(), 'rulereplay-php-consumer-'),
 );
+const cli = process.platform === 'win32'
+  ? join(root, 'node_modules', '.bin', 'rulereplay.cmd')
+  : join(root, 'packages', 'cli', 'dist', 'bin.js');
+if (process.platform !== 'win32') {
+  await chmod(cli, 0o755);
+}
 try {
   await writeFile(
     join(composerConsumer, 'composer.json'),
@@ -273,13 +280,7 @@ return new Project(
     {
       cwd: composerConsumer,
       env: {
-        RULEREPLAY_CLI: join(
-          root,
-          'packages',
-          'cli',
-          'dist',
-          'bin.js',
-        ),
+        RULEREPLAY_CLI: cli,
       },
     },
   );
