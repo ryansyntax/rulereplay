@@ -16,6 +16,7 @@
 - Treat manifest discovery as startup work so deliberately short callback
   timeouts cannot terminate a healthy PHP worker while its project manifest is
   loading.
+- Support PHP 8.5 without deprecated `SplObjectStorage` method calls.
 - Updated dependencies
 - Updated dependencies
 - Updated dependencies

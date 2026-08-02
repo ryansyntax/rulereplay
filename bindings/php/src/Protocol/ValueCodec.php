@@ -151,12 +151,12 @@ final class ValueCodec
             );
         }
         if (is_object($value)) {
-            if ($ancestors->contains($value)) {
+            if ($ancestors->offsetExists($value)) {
                 throw new ProtocolException(
                     'RuleReplay protocol values cannot contain cycles.',
                 );
             }
-            $ancestors->attach($value);
+            $ancestors->offsetSet($value);
 
             try {
                 if ($value instanceof \JsonSerializable) {
@@ -190,7 +190,7 @@ final class ValueCodec
                     '".',
                 );
             } finally {
-                $ancestors->detach($value);
+                $ancestors->offsetUnset($value);
             }
         }
 

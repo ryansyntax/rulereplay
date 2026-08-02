@@ -275,11 +275,10 @@ return new Project(
       env: {
         RULEREPLAY_CLI: join(
           root,
-          'node_modules',
-          '.bin',
-          process.platform === 'win32'
-            ? 'rulereplay.cmd'
-            : 'rulereplay',
+          'packages',
+          'cli',
+          'dist',
+          'bin.js',
         ),
       },
     },
