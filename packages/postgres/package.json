@@ -17,7 +17,7 @@
   ],
   "dependencies": {
     "@rulereplay/core": "0.2.0",
-    "pg": "^8.22.0"
+    "pg": "^8.23.0"
   },
   "engines": {
     "node": ">=20.11"
